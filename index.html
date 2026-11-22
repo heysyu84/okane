@@ -7,7 +7,7 @@
   <meta name="description" content="金額とメモをすぐに記録。カレンダーで毎日の支出を見ながら、月の予算を確認できます。">
   <title>おかねノート</title>
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
-  <link rel="apple-touch-icon" href="./favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="おかねノート">
   <style>
     :root {
@@ -50,14 +50,10 @@
     .masthead { justify-content: space-between; gap: .65rem; margin-bottom: 1.25rem; }
     .brand { gap: .625rem; }
     .brand-mark {
-      display: grid;
-      place-items: center;
+      display: block;
       width: 2.625rem;
       height: 2.625rem;
       flex: none;
-      border-radius: .875rem;
-      color: #fff;
-      background: var(--blue);
     }
     h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.045em; }
     .masthead time { font-size: .8125rem; color: var(--muted); white-space: nowrap; }
@@ -424,7 +420,7 @@
   <main class="page">
     <header class="masthead">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><span class="notebook"></span></span>
+        <img class="brand-mark" src="./favicon.png" width="42" height="42" alt="">
         <h1>おかねノート</h1>
       </div>
       <time id="today"></time>
