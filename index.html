@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f6fb">
-  <meta name="description" content="金額とメモをすぐに記録。カレンダーで毎日の支出を見ながら、月の予算を確認できます。">
+  <meta name="description" content="毎日の支出と月ごとの収入を記録。カレンダーで支出を振り返り、これまでの残高を確認できます。">
   <title>おかねノート</title>
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -111,17 +111,13 @@
     }
 
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.375rem; }
-    .composer { padding: 1.125rem; box-shadow: 0 5px 16px #222d6508; }
-    .composer-head, .month-nav, .section-head, .overview-head {
+    .month-nav, .section-head, .overview-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: .5rem;
     }
-    .composer-head { margin-bottom: 1rem; }
-    .composer h2 { font-size: 1.125rem; }
-    .composer-day { color: var(--muted); font-size: .875rem; }
-    .field + .field { margin-top: .8rem; }
+    .field + .field, #expense-fields { margin-top: .8rem; }
     label, legend { font-size: .875rem; font-weight: 700; }
     .field > label { display: block; margin-bottom: .375rem; }
     .optional { padding-inline-start: .3rem; color: var(--muted); font-size: .8125rem; font-weight: 500; }
@@ -160,8 +156,8 @@
     }
     .money-field input::placeholder, .text-field::placeholder { color: #737d93; opacity: 1; }
     .text-field { display: block; min-height: 3rem; padding: .65rem .825rem; font-size: 1rem; }
-    .actions { gap: .5rem; margin-top: .95rem; }
-    .actions > button { flex: 1 1 0; }
+    .actions { gap: .5rem; }
+    .actions > * { flex: 1 1 0; }
     .button {
       display: inline-flex;
       justify-content: center;
@@ -177,13 +173,14 @@
     }
     .primary { color: #fff; background: var(--blue); }
     .primary:active { background: var(--blue-dark); }
+    .add-entry { width: 100%; margin-top: .875rem; font-size: 1rem; }
     .secondary { color: #343b52; border-color: var(--line); background: var(--field); }
     .error { margin-top: .65rem; color: var(--error); font-size: .875rem; }
     .money-field:has([aria-invalid="true"]), .text-field[aria-invalid="true"] { border-color: var(--error); }
 
     .month-nav { margin: .9rem 0 .45rem; padding-inline: .125rem; }
     .month-nav h2 { font-size: 1.125rem; }
-    .month-controls, .day-controls { display: flex; gap: .35rem; align-items: center; }
+    .month-controls { display: flex; gap: .35rem; align-items: center; }
     .small-action {
       min-height: 2.75rem;
       padding-inline: .625rem;
@@ -200,7 +197,7 @@
     }
     .overview h2 { color: #3a4780; font-size: .875rem; }
     .overview .small-action { border-color: #cdd7fc; background: #f6f8ff; }
-    .budget-caption { margin-top: .3rem; color: #354583; font-size: .875rem; font-weight: 700; }
+    .balance-note { margin-top: .25rem; color: #445087; font-size: .8125rem; }
     .total {
       margin-top: .1rem;
       color: #192c99;
@@ -210,35 +207,18 @@
       letter-spacing: -.045em;
       overflow-wrap: anywhere;
     }
-    .overview[data-over="true"] .budget-caption, .overview[data-over="true"] .total { color: #912735; }
+    .total.negative { color: var(--error); }
     .total, .method-total, .entry-amount, .money-field input, .calendar-amount, .fact-value {
       font-variant-numeric: tabular-nums;
     }
-    .budget-progress {
-      display: block;
-      width: 100%;
-      height: .375rem;
-      margin-top: .6rem;
-      appearance: none;
-      border: 0;
-      border-radius: 1rem;
-      color: var(--blue);
-      background: #cfd8fc;
-    }
-    .budget-progress::-webkit-progress-bar { border-radius: 1rem; background: #cfd8fc; }
-    .budget-progress::-webkit-progress-value { border-radius: 1rem; background: var(--blue); }
-    .budget-progress::-moz-progress-bar { border-radius: 1rem; background: var(--blue); }
-    .overview[data-over="true"] .budget-progress::-webkit-progress-value { background: #a73646; }
-    .overview[data-over="true"] .budget-progress::-moz-progress-bar { background: #a73646; }
-    .budget-facts {
+    .monthly {
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
-      gap: .5rem;
-      margin-top: .8rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.3rem;
+      margin-top: .9rem;
     }
-    .budget-facts dt { margin-bottom: .125rem; color: #445087; font-size: .875rem; }
-    .fact-value { color: #27356a; font-weight: 750; overflow-wrap: anywhere; }
+    .monthly dt { margin-bottom: .125rem; color: #445087; font-size: .875rem; }
+    .fact-value { color: #27356a; font-size: 1.125rem; font-weight: 750; overflow-wrap: anywhere; }
     .breakdown { margin-top: .65rem; border-top: 1px solid #d3dcff; }
     .breakdown > div {
       display: flex;
@@ -254,8 +234,7 @@
     .method { gap: .35rem; flex: none; color: #445087; }
     .method-total { color: #27356a; font-weight: 750; text-align: right; overflow-wrap: anywhere; }
 
-    .calendar { margin-top: .875rem; padding: .5rem .75rem .75rem; }
-    .calendar .section-head { margin: 0 .1rem .35rem; }
+    .calendar { margin-top: .875rem; padding: .75rem; }
     .week-labels, .calendar-days {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -298,7 +277,6 @@
     .calendar-day[aria-pressed="true"] .calendar-amount { color: #fff; }
     .history { margin-top: .9rem; }
     .history .section-head { margin: 0 .125rem .5rem; flex-wrap: wrap; }
-    .day-controls { margin-left: auto; }
     .empty {
       display: flex;
       flex-direction: column;
@@ -380,9 +358,6 @@
     }
     .editor::backdrop { background: #151d496e; }
     .dialog-head { justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
-    .dialog-month { margin: -.15rem 0 .85rem; color: var(--muted); font-size: .875rem; }
-    .budget-form .money-field { min-height: 3.35rem; }
-    .budget-form .money-field input { font-size: 1.625rem; }
     .field-note { margin-top: .4rem; color: var(--muted); font-size: .875rem; }
     .close {
       width: 2.75rem;
@@ -390,10 +365,10 @@
       border-radius: 50%;
       font-size: 1.25rem;
     }
-    .edit-method { margin: .8rem 0 0; padding: 0; border: 0; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .edit-method { margin-top: .8rem; }
     .edit-method legend { margin-bottom: .375rem; padding: 0; }
-    .edit-method .actions, .editor .delete-actions { margin-top: 0; }
-    .radio-option { position: relative; flex: 1 1 0; }
+    .radio-option { position: relative; }
     .radio-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
     .radio-option span { display: flex; }
     .radio-option input:checked + span { color: #243cbc; background: #edf0ff; border-color: #778aee; }
@@ -402,11 +377,12 @@
     .delete-start { width: 100%; min-height: 2.75rem; color: var(--error); background: transparent; }
     .delete-confirm { padding-top: .75rem; }
     .delete-confirm p { margin-bottom: .45rem; color: var(--error); font-size: .875rem; }
-    .danger { color: #fff; background: #a52b3a; }
+    .danger { color: #fff; background: var(--error); }
 
     @media (max-width: 22.5rem) {
       .page { padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right)); }
-      .composer, .overview, .editor { padding-inline: .875rem; }
+      .overview, .editor { padding-inline: .875rem; }
+      .month-controls .small-action { padding-inline: .45rem; }
       .calendar { padding-inline: .5rem; }
       .week-labels, .calendar-days { gap: .125rem; }
       .breakdown .payment-icon { display: none; }
@@ -426,78 +402,42 @@
       <time id="today"></time>
     </header>
 
-    <section class="panel composer" aria-labelledby="new-heading">
-      <div class="composer-head">
-        <h2 id="new-heading">支出を記録</h2>
-        <span class="composer-day">今日</span>
-      </div>
-      <form id="new-form" novalidate>
-        <div class="field">
-          <label for="amount">金額</label>
-          <div class="money-field">
-            <span class="money-sign" aria-hidden="true">¥</span>
-            <input id="amount" name="amount" type="text" inputmode="numeric" enterkeyhint="next"
-              autocomplete="off" maxlength="25" placeholder="0" aria-describedby="new-error">
-          </div>
-        </div>
-        <div class="field">
-          <label for="memo">メモ <span class="optional">任意</span></label>
-          <input class="text-field" id="memo" name="memo" type="text" enterkeyhint="done"
-            autocomplete="off" maxlength="120" placeholder="例：コンビニ">
-        </div>
-        <div class="actions">
-          <button class="button primary record" type="button" data-method="cash">
-            <span class="payment-icon cash-icon" aria-hidden="true"></span>現金で記録
-          </button>
-          <button class="button primary record" type="button" data-method="card">
-            <span class="payment-icon card-icon" aria-hidden="true"></span>カードで記録
-          </button>
-        </div>
-        <p class="error" id="new-error" role="alert" hidden></p>
-      </form>
-    </section>
-
     <div class="month-nav">
       <h2 id="view-month" aria-live="polite"></h2>
       <div class="month-controls" role="group" aria-label="表示する月">
         <button class="button small-action" id="previous-month" type="button">前月</button>
+        <button class="button small-action" id="calendar-today" type="button">今日</button>
         <button class="button small-action" id="next-month" type="button">次月</button>
       </div>
     </div>
-    <section class="overview" id="overview" aria-labelledby="budget-heading">
+
+    <section class="overview" id="overview" aria-labelledby="balance-heading">
       <div class="overview-head">
-        <h2 id="budget-heading">月の予算</h2>
-        <button class="button small-action" id="edit-budget" type="button">収入・予算を設定</button>
+        <h2 id="balance-heading">累計残高</h2>
+        <button class="button small-action" id="edit-income" type="button" disabled>収入を入力</button>
       </div>
-      <div aria-live="polite" aria-atomic="true">
-        <p class="budget-caption" id="budget-caption">支出合計</p>
-        <p class="total" id="total">¥0</p>
-      </div>
-      <progress class="budget-progress" id="budget-progress" max="100" value="0"
-        aria-label="収入と予算に対する支出の割合" hidden></progress>
-      <dl class="budget-facts" id="budget-facts" hidden>
-        <div><dt>収入</dt><dd class="fact-value" id="income-total"></dd></div>
-        <div id="limit-fact"><dt>上限</dt><dd class="fact-value" id="budget-limit"></dd></div>
-        <div><dt>支出</dt><dd class="fact-value" id="spent-total"></dd></div>
+      <p class="total" id="total" aria-live="polite" aria-atomic="true">—</p>
+      <p class="balance-note">表示月までの収入合計 − 支出合計</p>
+      <dl class="monthly">
+        <div><dt>月の収入</dt><dd class="fact-value" id="income-total">—</dd></div>
+        <div><dt>月の支出</dt><dd class="fact-value" id="spent-total">—</dd></div>
       </dl>
       <dl class="breakdown">
         <div>
           <dt class="method"><span class="payment-icon cash-icon" aria-hidden="true"></span>現金</dt>
-          <dd class="method-total" id="cash-total">¥0</dd>
+          <dd class="method-total" id="cash-total">—</dd>
         </div>
         <div>
           <dt class="method"><span class="payment-icon card-icon" aria-hidden="true"></span>カード</dt>
-          <dd class="method-total" id="card-total">¥0</dd>
+          <dd class="method-total" id="card-total">—</dd>
         </div>
       </dl>
-      <p class="error" id="budget-load-error" role="alert" hidden></p>
+      <p class="error" id="load-error" role="alert" hidden></p>
     </section>
 
-    <section class="panel calendar" aria-labelledby="calendar-heading">
-      <div class="section-head">
-        <h2 id="calendar-heading">カレンダー</h2>
-        <button class="button small-action" id="calendar-today" type="button">今日</button>
-      </div>
+    <button class="button primary add-entry" id="add-entry" type="button" disabled>＋ 支出を記録</button>
+
+    <section class="panel calendar" aria-label="カレンダー">
       <div class="week-labels" aria-hidden="true">
         <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
       </div>
@@ -507,17 +447,13 @@
     <section class="history" aria-labelledby="history-heading">
       <div class="section-head">
         <h2 id="history-heading">月の記録</h2>
-        <div class="day-controls" id="day-controls" hidden>
-          <button class="button small-action" id="show-month-records" type="button">月の記録</button>
-          <button class="button small-action" id="add-on-date" type="button">この日に記録</button>
-        </div>
+        <button class="button small-action" id="show-month-records" type="button" hidden>月全体を表示</button>
       </div>
-      <div class="panel empty" id="empty">
+      <div class="panel empty" id="empty" hidden>
         <span class="empty-icon" aria-hidden="true"><span class="notebook"></span></span>
         <p id="empty-text">まだ記録がありません</p>
       </div>
       <div id="history-list"></div>
-      <p class="error" id="history-error" role="alert" hidden></p>
     </section>
 
     <p class="footer">記録はこのブラウザに保存されます</p>
@@ -542,7 +478,7 @@
   <dialog class="editor" id="editor" aria-labelledby="edit-heading">
     <div class="dialog-head">
       <h2 id="edit-heading">記録を編集</h2>
-      <button class="button secondary close" id="close-editor" type="button" aria-label="閉じる" autofocus>×</button>
+      <button class="button secondary close" id="close-editor" type="button" aria-label="閉じる">×</button>
     </div>
     <form id="edit-form" novalidate>
       <div class="field">
@@ -550,38 +486,41 @@
         <div class="money-field">
           <span class="money-sign" aria-hidden="true">¥</span>
           <input id="edit-amount" name="amount" type="text" inputmode="numeric" enterkeyhint="next"
-            autocomplete="off" maxlength="25" aria-describedby="edit-error">
+            autocomplete="off" maxlength="25" placeholder="0" aria-describedby="edit-error" autofocus>
         </div>
       </div>
-      <div class="field">
-        <label for="edit-memo">メモ <span class="optional">任意</span></label>
-        <input class="text-field" id="edit-memo" name="memo" type="text" enterkeyhint="done"
-          autocomplete="off" maxlength="120">
-      </div>
-      <div class="field">
-        <label for="edit-date">日付</label>
-        <input class="text-field" type="date" id="edit-date" name="date"
-          required aria-describedby="edit-error">
-      </div>
-      <fieldset class="edit-method" aria-describedby="edit-error">
-        <legend>支払い方法</legend>
-        <div class="actions">
-          <label class="radio-option">
-            <input type="radio" name="payment" value="cash">
-            <span class="button secondary">現金</span>
-          </label>
-          <label class="radio-option">
-            <input type="radio" name="payment" value="card">
-            <span class="button secondary">カード</span>
-          </label>
+      <p class="field-note" id="income-note" hidden>この月の収入の合計です。空欄で取り消せます。</p>
+      <fieldset id="expense-fields" aria-label="支出の詳細">
+        <div class="field">
+          <label for="edit-memo">メモ <span class="optional">任意</span></label>
+          <input class="text-field" id="edit-memo" name="memo" type="text" enterkeyhint="done"
+            autocomplete="off" maxlength="120" placeholder="例：コンビニ">
         </div>
+        <div class="field">
+          <label for="edit-date">日付</label>
+          <input class="text-field" type="date" id="edit-date" name="date"
+            required aria-describedby="edit-error">
+        </div>
+        <fieldset class="edit-method" aria-describedby="edit-error">
+          <legend>支払い方法</legend>
+          <div class="actions">
+            <label class="radio-option">
+              <input type="radio" name="payment" value="cash">
+              <span class="button secondary">現金</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="payment" value="card">
+              <span class="button secondary">カード</span>
+            </label>
+          </div>
+        </fieldset>
       </fieldset>
       <p class="error" id="edit-error" role="alert" hidden></p>
       <button class="button primary save" id="save-edit" type="submit">保存する</button>
       <button class="button delete-start" id="start-delete" type="button">削除する</button>
       <div class="delete-confirm" id="delete-confirm" hidden>
         <p>この記録を削除しますか？</p>
-        <div class="actions delete-actions">
+        <div class="actions">
           <button class="button secondary" id="cancel-delete" type="button">キャンセル</button>
           <button class="button danger" id="finish-delete" type="button">削除する</button>
         </div>
@@ -589,43 +528,12 @@
     </form>
   </dialog>
 
-  <dialog class="editor" id="budget-editor" aria-labelledby="budget-edit-heading">
-    <div class="dialog-head">
-      <h2 id="budget-edit-heading">収入と予算</h2>
-      <button class="button secondary close" id="close-budget" type="button" aria-label="閉じる" autofocus>×</button>
-    </div>
-    <p class="dialog-month" id="budget-edit-month"></p>
-    <form class="budget-form" id="budget-form" novalidate>
-      <div class="field">
-        <label for="income">月の収入 <span class="optional">任意</span></label>
-        <div class="money-field">
-          <span class="money-sign" aria-hidden="true">¥</span>
-          <input id="income" name="income" type="text" inputmode="numeric" enterkeyhint="next"
-            autocomplete="off" maxlength="25" placeholder="未設定" aria-describedby="budget-error">
-        </div>
-      </div>
-      <div class="field">
-        <label for="limit">支出の上限 <span class="optional">任意</span></label>
-        <div class="money-field">
-          <span class="money-sign" aria-hidden="true">¥</span>
-          <input id="limit" name="limit" type="text" inputmode="numeric" enterkeyhint="done"
-            autocomplete="off" maxlength="25" placeholder="未設定" aria-describedby="limit-note budget-error">
-        </div>
-        <p class="field-note" id="limit-note">空欄なら、収入が上限になります。</p>
-      </div>
-      <p class="error" id="budget-error" role="alert" hidden></p>
-      <button class="button primary save" id="save-budget" type="submit">保存する</button>
-    </form>
-  </dialog>
-
   <p class="toast" id="toast" role="status"></p>
   <script>
     const byId = (id) => document.getElementById(id);
-    const newForm = byId("new-form");
     const editForm = byId("edit-form");
     const editor = byId("editor");
-    const budgetForm = byId("budget-form");
-    const budgetEditor = byId("budget-editor");
+    const expenseFields = byId("expense-fields");
     const methodLabels = { cash: "現金", card: "カード" };
     const numberFormat = new Intl.NumberFormat("ja-JP");
     const compactNumberFormat = new Intl.NumberFormat("ja-JP", { notation: "compact", maximumFractionDigits: 1 });
@@ -635,18 +543,18 @@
       year: "numeric", month: "long", day: "numeric", weekday: "short",
     });
     const expenseStore = createCollection("okane-memo", "expenses", { keyPath: "id", autoIncrement: true });
-    const planStore = createCollection("okane-memo-plans", "plans", { keyPath: "month" });
+    // Keep reading monthly income from the original IndexedDB store.
+    const incomeStore = createCollection("okane-memo-plans", "plans", { keyPath: "month" });
     let today = dateKey();
     let viewMonth = today.slice(0, 7);
     let selectedDate = null;
     let entries = [];
     let monthEntries = [];
-    let monthlyPlans = new Map();
-    let expensesUnavailable = false;
+    let monthlyIncomes = new Map();
+    let expensesUnavailable = true;
+    let incomeUnavailable = true;
     let currentEdit;
-    let planEdit;
-    let editing = false;
-    let savingPlan = false;
+    let saving = false;
     let refreshRequest = 0;
     let midnightTimer;
     let toastTimer;
@@ -667,7 +575,7 @@
     }
 
     function yen(amount) {
-      return "¥" + numberFormat.format(amount);
+      return amount < 0 ? "-¥" + numberFormat.format(-amount) : "¥" + numberFormat.format(amount);
     }
 
     function parseAmount(raw, minimum = 1) {
@@ -705,7 +613,7 @@
       });
     }
 
-    async function writeRecord(collection, key, revision, record) {
+    async function writeRecord(collection, key, original, record) {
       const db = await collection.connect();
       return new Promise((resolve, reject) => {
         const transaction = db.transaction(collection.name, "readwrite");
@@ -723,7 +631,8 @@
 
         const request = store.get(key);
         request.onsuccess = () => {
-          if ((request.result?.revision ?? 0) !== revision) {
+          const revision = original?.revision ?? 0;
+          if (Boolean(request.result) !== Boolean(original) || (request.result?.revision ?? 0) !== revision) {
             stale = true;
             transaction.abort();
           } else if (record) {
@@ -735,56 +644,34 @@
       });
     }
 
-    function writeEntry(entry, original) {
-      const record = original && entry ? { ...entry, id: original.id } : entry;
-      return writeRecord(expenseStore, original?.id, original?.revision ?? 0, record);
-    }
-
     function dateFromKey(key) {
       return new Date(key + "T12:00:00");
     }
 
-    function budgetResult(spent, income, cap) {
-      const ceiling = cap !== null && (income === null || cap < income) ? cap : income;
-      if (ceiling === null) return { label: "支出合計", amount: spent, ceiling, over: false };
-      if (income !== null && spent > income) {
-        return { label: "あと必要な金額", amount: spent - income, ceiling, over: true };
-      }
-      if (cap !== null && spent > cap) {
-        return { label: "予算の超過額", amount: spent - cap, ceiling, over: true };
-      }
-      return {
-        label: income === null ? "予算の残り" : "あと使える金額",
-        amount: ceiling - spent,
-        ceiling,
-        over: false,
-      };
+    function validExpense(row) {
+      return typeof row?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+        && dateKey(dateFromKey(row.date)) === row.date
+        && Number.isSafeInteger(row.amount) && row.amount > 0
+        && (row.method === "cash" || row.method === "card");
     }
 
-    function renderBudget(totals, plan) {
-      const spent = totals.cash + totals.card;
-      const income = plan?.income == null ? null : BigInt(plan.income);
-      const cap = plan?.limit == null ? null : BigInt(plan.limit);
-      const result = budgetResult(spent, income, cap);
-      const progress = byId("budget-progress");
-      const hasBudget = result.ceiling !== null;
-      const shownYen = (amount) => expensesUnavailable ? "—" : yen(amount);
+    function validIncome(row) {
+      return typeof row?.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(row.month)
+        && (row.income == null || (Number.isSafeInteger(row.income) && row.income >= 0));
+    }
 
-      byId("budget-caption").textContent = expensesUnavailable ? "支出合計" : result.label;
-      byId("total").textContent = shownYen(result.amount);
-      byId("overview").dataset.over = String(result.over && !expensesUnavailable);
-      byId("budget-facts").hidden = !hasBudget;
-      byId("limit-fact").hidden = cap === null;
-      byId("income-total").textContent = income === null ? "—" : yen(income);
-      byId("budget-limit").textContent = cap === null ? "—" : yen(cap);
-      byId("spent-total").textContent = shownYen(spent);
-      byId("cash-total").textContent = shownYen(totals.cash);
-      byId("card-total").textContent = shownYen(totals.card);
-      progress.hidden = !hasBudget || expensesUnavailable;
-      if (!progress.hidden) {
-        progress.value = spent === 0n ? 0 : spent >= result.ceiling ? 100 : Number(spent * 100n / result.ceiling);
-        progress.setAttribute("aria-valuetext", `${yen(spent)} / ${yen(result.ceiling)}`);
-      }
+    function renderBalance(balance, cash, card) {
+      const income = monthlyIncomes.get(viewMonth)?.income;
+      const available = !incomeUnavailable && !expensesUnavailable;
+      const total = byId("total");
+      total.textContent = available ? yen(balance) : "—";
+      total.classList.toggle("negative", available && balance < 0n);
+      byId("income-total").textContent = incomeUnavailable ? "—" : yen(income ?? 0);
+      byId("spent-total").textContent = expensesUnavailable ? "—" : yen(cash + card);
+      byId("cash-total").textContent = expensesUnavailable ? "—" : yen(cash);
+      byId("card-total").textContent = expensesUnavailable ? "—" : yen(card);
+      byId("edit-income").disabled = incomeUnavailable;
+      byId("edit-income").textContent = income == null ? "収入を入力" : "収入を編集";
     }
 
     function renderCalendar(dailyTotals) {
@@ -848,15 +735,17 @@
         row.querySelector(".entry-memo").textContent = entry.memo || "メモなし";
         row.querySelector(".entry-method").textContent = methodLabels[entry.method];
         row.querySelector(".entry-amount").textContent = yen(entry.amount);
-        row.querySelector(".entry").addEventListener("click", () => openEditor(entry.date, entry));
+        row.querySelector(".entry").addEventListener("click", () => openEditor("expense", entry));
         list.append(row);
       }
 
-      byId("history-heading").textContent = selectedDate
-        ? dayFormat.format(dateFromKey(selectedDate)) + "の記録"
-        : "月の記録";
-      byId("day-controls").hidden = !selectedDate;
-      byId("add-on-date").hidden = !selectedDate || selectedDate > today;
+      const dayLabel = selectedDate && dayFormat.format(dateFromKey(selectedDate));
+      byId("history-heading").textContent = dayLabel ? dayLabel + "の記録" : "月の記録";
+      byId("show-month-records").hidden = !selectedDate;
+      const add = byId("add-entry");
+      add.disabled = expensesUnavailable;
+      add.hidden = selectedDate ? selectedDate > today : viewMonth > today.slice(0, 7);
+      add.textContent = dayLabel ? "＋ " + dayLabel + "の支出を記録" : "＋ 支出を記録";
       byId("empty-text").textContent = selectedDate ? "この日の記録はありません" : "この月の記録はありません";
       byId("history-list").replaceChildren(history);
       byId("empty").hidden = expensesUnavailable || filtered.length !== 0;
@@ -868,15 +757,25 @@
       if (monthHeading.textContent !== monthLabel) monthHeading.textContent = monthLabel;
       byId("previous-month").disabled = viewMonth === "0001-01";
       byId("next-month").disabled = viewMonth === "9999-12";
-      monthEntries = expensesUnavailable ? [] : entries.filter((entry) => entry.date.slice(0, 7) === viewMonth);
+      // Derive the running balance from original postings. Never create a synthetic monthly entry.
+      let balance = 0n;
+      for (const [month, row] of monthlyIncomes) {
+        if (month <= viewMonth) balance += BigInt(row.income ?? 0);
+      }
+      monthEntries = [];
       const totals = { cash: 0n, card: 0n };
       const dailyTotals = new Map();
-      for (const entry of monthEntries) {
+      for (const entry of entries) {
+        const month = entry.date.slice(0, 7);
+        if (month > viewMonth) continue;
         const amount = BigInt(entry.amount);
+        balance -= amount;
+        if (month !== viewMonth) continue;
+        monthEntries.push(entry);
         totals[entry.method] += amount;
         dailyTotals.set(entry.date, (dailyTotals.get(entry.date) ?? 0n) + amount);
       }
-      renderBudget(totals, monthlyPlans.get(viewMonth));
+      renderBalance(balance, totals.cash, totals.card);
       renderCalendar(dailyTotals);
       renderHistory();
     }
@@ -910,19 +809,19 @@
       clearTimeout(midnightTimer);
       midnightTimer = setTimeout(refresh, midnight - now + 100);
 
-      const [expenses, plans] = await Promise.allSettled([readCollection(expenseStore), readCollection(planStore)]);
+      const [expenses, incomes] = await Promise.allSettled([readCollection(expenseStore), readCollection(incomeStore)]);
       if (request !== refreshRequest) return;
-      expensesUnavailable = expenses.status !== "fulfilled";
-      if (expenses.status === "fulfilled") {
-        entries = expenses.value.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      expensesUnavailable = expenses.status !== "fulfilled" || !expenses.value.every(validExpense);
+      incomeUnavailable = incomes.status !== "fulfilled" || !incomes.value.every(validIncome);
+      entries = expensesUnavailable ? [] : expenses.value.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      monthlyIncomes = new Map(incomeUnavailable ? [] : incomes.value.map((row) => [row.month, row]));
+
+      const message = byId("load-error");
+      message.hidden = !expensesUnavailable && !incomeUnavailable;
+      if (!message.hidden) {
+        const missing = expensesUnavailable && incomeUnavailable ? "収支" : expensesUnavailable ? "支出" : "収入";
+        message.textContent = missing + "を読み込めませんでした。ページを開き直してください。";
       }
-      if (plans.status === "fulfilled") {
-        monthlyPlans = new Map(plans.value.map((plan) => [plan.month, plan]));
-      }
-      byId("history-error").textContent = "記録を読み込めませんでした。ページを開き直してください。";
-      byId("history-error").hidden = !expensesUnavailable;
-      byId("budget-load-error").textContent = "収入と予算を読み込めませんでした。";
-      byId("budget-load-error").hidden = plans.status === "fulfilled";
       renderMonth();
     }
 
@@ -934,16 +833,15 @@
       changes?.postMessage("saved");
     }
 
-    function clearError(form, messageId) {
-      byId(messageId).hidden = true;
-      byId(messageId).textContent = "";
-      for (const field of form.querySelectorAll("[aria-invalid]")) {
+    function clearError() {
+      byId("edit-error").hidden = true;
+      for (const field of editForm.querySelectorAll("[aria-invalid]")) {
         field.removeAttribute("aria-invalid");
       }
     }
 
-    function showError(messageId, text, field) {
-      const message = byId(messageId);
+    function showError(text, field) {
+      const message = byId("edit-error");
       message.hidden = false;
       message.textContent = text;
       if (field) {
@@ -952,190 +850,113 @@
       }
     }
 
-    function wireFields(form, errorId, first, second) {
-      form.addEventListener("input", () => clearError(form, errorId));
-      form.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
-        if (event.target === first) {
-          event.preventDefault();
-          second.focus();
-        } else if (event.target === second) {
-          event.preventDefault();
-          second.blur();
-        }
-      });
-    }
-
-    async function addEntry(method) {
-      const { amount, memo } = newForm.elements;
-      clearError(newForm, "new-error");
-      const value = parseAmount(amount.value);
-      if (value === null) {
-        showError("new-error", "1円以上の金額を入力してください。", amount);
-        return;
-      }
-
-      const buttons = [...newForm.querySelectorAll(".record")];
-      buttons.forEach((button) => { button.disabled = true; });
-      amount.readOnly = memo.readOnly = true;
-      try {
-        await writeEntry({ amount: value, memo: memo.value.trim(), method, date: dateKey() });
-        newForm.reset();
-        document.activeElement?.blur();
-        announce("今日の記録を追加しました");
-        await refresh();
-      } catch {
-        showError("new-error", "保存できませんでした。もう一度お試しください。");
-      } finally {
-        buttons.forEach((button) => { button.disabled = false; });
-        amount.readOnly = memo.readOnly = false;
-      }
-    }
-
     function toggleDelete(confirming) {
-      byId("start-delete").hidden = !currentEdit || confirming;
+      byId("start-delete").hidden = !currentEdit.original || Boolean(currentEdit.month) || confirming;
       byId("delete-confirm").hidden = !confirming;
+      byId("save-edit").hidden = confirming;
     }
 
-    function openEditor(recordDate, entry) {
-      currentEdit = entry;
+    function openEditor(kind, entry) {
+      if (saving || editor.open) return;
+      const income = kind === "income";
+      const original = income ? monthlyIncomes.get(viewMonth) : entry;
+      // Keep the original month and revision even if another tab refreshes this page.
+      currentEdit = { month: income ? viewMonth : null, original };
       editForm.reset();
+      clearError();
       const { amount, memo, date, payment } = editForm.elements;
-      amount.value = entry?.amount ?? "";
-      memo.value = entry?.memo ?? "";
-      date.max = dateKey();
-      date.value = recordDate;
-      if (entry) payment.value = entry.method;
-      byId("edit-heading").textContent = entry ? "記録を編集" : "支出を記録";
-      byId("save-edit").textContent = entry ? "保存する" : "記録する";
-      clearError(editForm, "edit-error");
+      expenseFields.hidden = expenseFields.disabled = income;
+      byId("income-note").hidden = !income;
+      amount.enterKeyHint = income ? "done" : "next";
+      amount.value = (income ? original?.income : entry?.amount) ?? "";
+      if (income) {
+        byId("edit-heading").textContent = monthFormat.format(dateFromKey(viewMonth + "-01")) + "の収入";
+      } else {
+        byId("edit-heading").textContent = entry ? "支出を編集" : "支出を記録";
+        memo.value = entry?.memo ?? "";
+        date.max = dateKey();
+        date.value = entry?.date ?? selectedDate ?? (viewMonth === date.max.slice(0, 7) ? date.max : "");
+        if (entry) payment.value = entry.method;
+      }
+      byId("save-edit").textContent = income || entry ? "保存する" : "記録する";
       toggleDelete(false);
       editor.showModal();
     }
 
-    async function finishEdit(entry) {
-      if (editing) return;
-      editing = true;
-      const original = currentEdit;
-      const buttons = [...editor.querySelectorAll("button")];
-      buttons.forEach((button) => { button.disabled = true; });
+    async function finishEdit(record) {
+      if (saving) return;
+      const { month, original } = currentEdit;
+      saving = true;
+      editor.inert = true;
       try {
-        await writeEntry(entry, original);
+        await writeRecord(month ? incomeStore : expenseStore, month ?? original?.id, original, record);
         editor.close();
-        announce(entry ? (original ? "変更を保存しました" : "記録しました") : "削除しました");
+        if (!month && record) {
+          viewMonth = record.date.slice(0, 7);
+          if (selectedDate) selectedDate = record.date;
+        }
+        announce(month ? "収入を保存しました" : !record ? "削除しました" : original ? "変更を保存しました" : "記録しました");
         await refresh();
       } catch (error) {
         const stale = error?.name === "InvalidStateError";
-        showError("edit-error", stale
+        showError(stale
           ? "記録が更新されました。画面を閉じて、もう一度開いてください。"
-          : "変更を保存できませんでした。もう一度お試しください。");
-        if (stale) await refresh();
-      } finally {
-        editing = false;
-        buttons.forEach((button) => { button.disabled = false; });
-      }
-    }
-
-    function openBudget() {
-      const plan = monthlyPlans.get(viewMonth);
-      planEdit = { month: viewMonth, revision: plan?.revision ?? 0 };
-      byId("budget-edit-month").textContent = monthFormat.format(dateFromKey(viewMonth + "-01"));
-      budgetForm.elements.income.value = plan?.income ?? "";
-      budgetForm.elements.limit.value = plan?.limit ?? "";
-      clearError(budgetForm, "budget-error");
-      budgetEditor.showModal();
-    }
-
-    function optionalAmount(field) {
-      if (!field.value.trim()) return null;
-      const amount = parseAmount(field.value, 0);
-      if (amount !== null) return amount;
-      showError("budget-error", "0円以上の金額を入力してください。", field);
-      return undefined;
-    }
-
-    async function saveBudget(event) {
-      event.preventDefault();
-      if (savingPlan) return;
-      clearError(budgetForm, "budget-error");
-      const income = optionalAmount(budgetForm.elements.income);
-      if (income === undefined) return;
-      const limit = optionalAmount(budgetForm.elements.limit);
-      if (limit === undefined) return;
-
-      const { month, revision } = planEdit;
-      const close = byId("close-budget");
-      const save = byId("save-budget");
-      savingPlan = close.disabled = save.disabled = true;
-      try {
-        await writeRecord(planStore, month, revision, { month, income, limit });
-        budgetEditor.close();
-        announce("収入と予算を保存しました");
-        await refresh();
-      } catch (error) {
-        const stale = error?.name === "InvalidStateError";
-        showError("budget-error", stale
-          ? "この月の設定が更新されました。画面を閉じて、もう一度開いてください。"
           : "保存できませんでした。もう一度お試しください。");
         if (stale) await refresh();
       } finally {
-        savingPlan = close.disabled = save.disabled = false;
+        editor.inert = false;
+        saving = false;
       }
     }
 
-    wireFields(newForm, "new-error", newForm.elements.amount, newForm.elements.memo);
-    wireFields(editForm, "edit-error", editForm.elements.amount, editForm.elements.memo);
-    wireFields(budgetForm, "budget-error", budgetForm.elements.income, budgetForm.elements.limit);
-    newForm.addEventListener("submit", (event) => event.preventDefault());
-    for (const button of newForm.querySelectorAll(".record")) {
-      button.addEventListener("click", () => addEntry(button.dataset.method));
-    }
+    editForm.addEventListener("input", clearError);
+    editForm.addEventListener("keydown", (event) => {
+      if (currentEdit.month || event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+      const { amount, memo } = editForm.elements;
+      if (event.target === amount || event.target === memo) {
+        event.preventDefault();
+        if (event.target === amount) memo.focus();
+        else memo.blur();
+      }
+    });
     editForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (editing) return;
-      clearError(editForm, "edit-error");
+      if (saving || !byId("delete-confirm").hidden) return;
+      clearError();
       const { amount, memo, date, payment } = editForm.elements;
+      const { month, original } = currentEdit;
+      if (month) {
+        const raw = amount.value.trim();
+        const income = raw ? parseAmount(raw, 0) : null;
+        if (raw && income === null) return showError("0円以上の金額を入力してください。", amount);
+        finishEdit({ month, income });
+        return;
+      }
+
       const value = parseAmount(amount.value);
-      if (value === null) {
-        showError("edit-error", "1円以上の金額を入力してください。", amount);
-        return;
-      }
+      if (value === null) return showError("1円以上の金額を入力してください。", amount);
       if (!date.validity.valid || !/^\d{4}-\d{2}-\d{2}$/.test(date.value)) {
-        showError("edit-error", "今日までの日付を入力してください。", date);
-        return;
+        return showError("今日までの日付を入力してください。", date);
       }
-      if (!payment.value) {
-        showError("edit-error", "支払い方法を選んでください。", payment[0]);
-        return;
-      }
-      finishEdit({ amount: value, memo: memo.value.trim(), method: payment.value, date: date.value });
+      if (!payment.value) return showError("支払い方法を選んでください。", payment[0]);
+      const record = { amount: value, memo: memo.value.trim(), method: payment.value, date: date.value };
+      if (original) record.id = original.id;
+      finishEdit(record);
     });
 
     byId("previous-month").addEventListener("click", () => moveMonth(-1));
     byId("next-month").addEventListener("click", () => moveMonth(1));
     byId("calendar-today").addEventListener("click", () => {
-      const month = today.slice(0, 7);
-      if (viewMonth !== month) {
-        viewMonth = month;
-        selectedDate = today;
-        renderMonth();
-      }
-      selectDay(today);
+      viewMonth = today.slice(0, 7);
+      selectedDate = today;
+      renderMonth();
     });
     byId("show-month-records").addEventListener("click", () => selectDay(null));
-    byId("add-on-date").addEventListener("click", () => {
-      if (selectedDate && selectedDate <= today) openEditor(selectedDate);
-    });
-    byId("edit-budget").addEventListener("click", openBudget);
-    budgetForm.addEventListener("submit", saveBudget);
-    byId("close-budget").addEventListener("click", () => budgetEditor.close());
-    budgetEditor.addEventListener("cancel", (event) => {
-      if (savingPlan) event.preventDefault();
-    });
-
+    byId("add-entry").addEventListener("click", () => openEditor("expense"));
+    byId("edit-income").addEventListener("click", () => openEditor("income"));
     byId("close-editor").addEventListener("click", () => editor.close());
     editor.addEventListener("cancel", (event) => {
-      if (editing) event.preventDefault();
+      if (saving) event.preventDefault();
     });
     byId("start-delete").addEventListener("click", () => {
       toggleDelete(true);
